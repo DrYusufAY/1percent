@@ -289,7 +289,7 @@ function seed(){
 }
 function load(){try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}if(!S){seed();return}
  if(S.v!==2){(S.ideas||[]).forEach(i=>{if(i.st===3)i.st=4});S.v=2}
- S.mon=S.mon||{};S.sav=S.sav||{};S.rev=S.rev||{};S.sys=S.sys||{};S.w=S.w||[];S.ms=S.ms||{};S.season=S.season||'normal';S.custom=S.custom||[];S.rotaName=S.rotaName||'YOUSIF.ALI';S.logs=S.logs||LOGS0.slice();S.cfg=S.cfg||{items:{},tpl:{},wk:null};S.cfg.items=S.cfg.items||{};S.cfg.tpl=S.cfg.tpl||{}}
+ S.mon=S.mon||{};S.sav=S.sav||{};S.rev=S.rev||{};S.sys=S.sys||{};S.w=S.w||[];S.ms=S.ms||{};S.season=S.season||'normal';S.custom=S.custom||[];S.rotaName=S.rotaName||'YOUSIF.ALI';S.logs=S.logs||LOGS0.slice();S.cfg=S.cfg||{items:{},tpl:{},wk:null};S.cfg.items=S.cfg.items||{};S.cfg.tpl=S.cfg.tpl||{};if(S.found===undefined&&!S.sample)S.found={start:TK}}
 
 function myT(k){const s=S.days[k];if(s&&s.me)return s.me==='leave'?'off':s.me;const p=S.days[key(addD(parse(k),-1))];if(p&&p.me==='call')return 'post';const g=parse(k).getDay();return g===5||g===6?'off':'normal'}
 const heavyK=k=>{const t=myT(k);return t==='call'||t==='post'};
@@ -300,11 +300,15 @@ function items(k){
  else{ids=tpl(t);S.custom.forEach(c=>{if(c.freq==='daily')ids.push(c.id)});
   if(s.pmStudy)ids=ids.map(i=>i==='study'?'studypm':i);
   if(w)ids=ids.filter(i=>i!=='fam').concat('kid')}
- return ids.filter(id=>H[id]).map(id=>{const h=Object.assign({id},H[id]);if(id==='kid')h.s=w==='call'?'Your wife is on call':'Your wife is post-call, let her sleep';return h})}
+ const F=!(t==='call'||t==='post')&&foundOn(k);
+ return ids.filter(id=>H[id]).map(id=>{const h=Object.assign({id},H[id]);if(F&&!CORE.includes(id))h.bonus=1;if(id==='kid')h.s=w==='call'?'Your wife is on call':'Your wife is post-call, let her sleep';return h})}
+const CORE=['study','studypm','block','protein','fam','kid','pm','pmoff','care'];
+const fday=k=>S.found?Math.round((parse(k)-parse(S.found.start))/864e5)+1:0;
+const foundOn=k=>{const n=fday(k);return S.found&&!S.found.off&&n>=1&&n<=30};
 function optionals(k){const H=D(),have=items(k).map(i=>i.id);return [...new Set(tpl('normal').concat(S.custom.filter(c=>c.freq==='daily').map(c=>c.id)))].filter(i=>!have.includes(i)&&H[i]).map(id=>Object.assign({id},H[id]))}
 const doneOf=k=>(S.days[k]||{}).done||{};
 const isDone=(d,ids)=>ids.some(i=>d[i]);
-function score(k){const L=items(k),d=doneOf(k);if(heavyK(k))return Object.keys(d).length?1:0;return L.length?L.filter(i=>d[i.id]||(i.id==='studypm'&&d.study)).length/L.length:0}
+function score(k){const L=items(k).filter(i=>!i.bonus),d=doneOf(k);if(heavyK(k))return Object.keys(d).length?1:0;return L.length?L.filter(i=>d[i.id]||(i.id==='studypm'&&d.study)).length/L.length:0}
 function streak(){let n=0,miss=0;for(let d=addD(today,-1);key(d)>=S.start;d=addD(d,-1)){if(heavyK(key(d)))continue;if(score(key(d))>=.6){n++;miss=0}else{miss++;if(miss>=2){n--;break}n++}}if(!heavyK(TK)&&score(TK)>=.6)n++;return Math.max(n,0)}
 const wstart=d=>addD(d,-d.getDay());
 function wcount(id,s0){let n=0;for(let i=0;i<7;i++)if(doneOf(key(addD(s0,i)))[id])n++;return n}
@@ -325,21 +329,22 @@ function rHead(){const h=new Date().getHours();$('#greet').textContent=h<12?'Goo
 
 function rToday(){
  const k=key(sel),t=myT(k),w=wifeT(k),L=items(k),d=doneOf(k),s=S.days[k]||{},yk=key(addD(today,-1)),sc=score(k),rg=rings(),s0=wstart(sel);
- const hv=t==='call'||t==='post',nd=L.filter(i=>d[i.id]||(i.id==='studypm'&&d.study)).length;
+ const hv=t==='call'||t==='post',LC=L.filter(i=>!i.bonus),nd=LC.filter(i=>d[i.id]||(i.id==='studypm'&&d.study)).length;
  const hasCalls=(()=>{const y=sel.getFullYear(),m=sel.getMonth();for(let x=new Date(y,m,1);x.getMonth()===m;x=addD(x,1))if((S.days[key(x)]||{}).me==='call')return true;return false})();
  $('#today').innerHTML=`${S.sample?`<div class="card smp"><span>Sample data is loaded so you can try it out.</span><button class="btn" data-act="clearsample">Start fresh</button></div>`:''}
  ${k===TK&&yk>=S.start&&!heavyK(yk)&&score(yk)<.6?`<div class="warn">${ico('alert')}<span>Yesterday slipped. Today is the one that counts: never miss twice. The 2-min versions count.</span></div>`:''}
  ${k===TK&&(today.getDate()===1||today.getDay()===0)?`<div class="warn" style="--c:var(--health)">${ico('check')}<span>Fresh start: a new ${today.getDate()===1?'month':'week'}.</span></div>`:''}
  ${!hasCalls?`<div class="card smp"><span><b>New rota?</b> Mark your calls and your wife's for ${MON[sel.getMonth()]}.</span><button class="btn" data-act="setup">Set up</button></div>`:''}
+ ${foundOn(k)?`<div class="warn" style="--c:var(--career)">${ico('check')}<span><b>Foundation · day ${fday(k)} of 30.</b> Only 4 habits count: study, protein, 15 min with your daughter, bedtime. Everything else is a bonus.</span></div>`:S.found&&!S.found.off&&fday(k)>30&&!S.found.done?`<div class="card smp"><span><b>Foundation complete.</b> 30 days done. Ready for the full system?</span><button class="btn" data-act="fdone">Turn on full system</button></div>`:''}
  <div class="hero">
   <div class="dh"><button class="nv" data-act="day" data-v="-1" aria-label="Previous day">‹</button><h2>${k===TK?'Today · ':''}${label(sel)}</h2><button class="nv" data-act="day" data-v="1" aria-label="Next day">›</button></div>
   <div class="hb">${hv?ring(1,'#8fa3ff',108,`<span style="color:#cdd6ff">${ico('moon')}</span>`,'#ffffff22'):ring(sc,'#34d27b',108,`<b style="font-size:27px;font-weight:800">${Math.round(sc*100)}%</b>`,'#ffffff22')}
-   <div><h3>${TL[t]}</h3><div class="pills"><span class="pill c">${hv?'Easy day · all optional':nd+' of '+L.length+' done'}</span>${w?`<span class="pill w">Wife ${w==='call'?'on call':'post-call'}</span>`:''}${S.season==='ramadan'?'<span class="pill">Ramadan</span>':''}</div></div></div>
+   <div><h3>${TL[t]}</h3><div class="pills"><span class="pill c">${hv?'Easy day · all optional':nd+' of '+LC.length+' done'}</span>${w?`<span class="pill w">Wife ${w==='call'?'on call':'post-call'}</span>`:''}${S.season==='ramadan'?'<span class="pill">Ramadan</span>':''}</div></div></div>
   <div class="seg" role="group" aria-label="My day"><span>Me</span>${[['','Auto'],['normal','Work'],['call','Call'],['post','Post'],['off','Off']].map(([v,l])=>`<button data-act="me" data-v="${v}" aria-pressed="${(s.me==='leave'?'off':s.me||'')===v}">${l}</button>`).join('')}</div>
   <div class="seg" role="group" aria-label="Wife's day"><span>Wife</span>${[['','Auto'],['call','On call'],['post','Post-call']].map(([v,l])=>`<button data-act="wife" data-v="${v}" aria-pressed="${(s.wife||'')===v}">${l}</button>`).join('')}</div>
  </div>
  ${hv?`<div class="card" style="background:linear-gradient(150deg,color-mix(in srgb,var(--career) 12%,var(--card)),var(--card))"><h3 style="font-size:20px">Easy day. Rest is the plan.</h3><p style="margin:6px 0 0">Nothing is required ${t==='call'?'on a call':'after a call'}. Eat, sleep, be with your family. Anything below is a bonus and nothing counts against you.</p>${L.length?`<div style="margin-top:10px">${L.map(i=>`<div class="it ${d[i.id]?'done':''}" style="--c:var(--${i.a})"><button class="row" data-act="tick" data-id="${i.id}"><span class="badge">${ico(i.i)}</span><span class="lb">${esc(i.l)}<small>${esc(i.s||'')}</small></span>${CK}</button></div>`).join('')}</div>`:''}</div>`:`<h3 class="s">Today's system <span class="note">tired? the 2-min version counts</span><button class="mini" style="margin-left:auto" data-act="editday" data-v="${t}">Edit</button></h3>
- <div class="card">${L.map(i=>{const v=d[i.id]||(i.id==='studypm'?d.study:0);return `<div class="it ${v?'done':''} ${v===2?'half':''}" style="--c:var(--${i.a})"><button class="row" data-act="tick" data-id="${i.id}" aria-pressed="${!!v}"><span class="badge">${ico(i.i)}</span><span class="lb">${esc(i.l)}${i.s?`<small>${esc(i.s)}</small>`:''}${v===2&&i.m?`<small>2-min: ${esc(i.m)}</small>`:''}</span>${CK}</button>
+ <div class="card">${L.map(i=>{const v=d[i.id]||(i.id==='studypm'?d.study:0);return `<div class="it ${v?'done':''} ${v===2?'half':''}" style="--c:var(--${i.a})"><button class="row" data-act="tick" data-id="${i.id}" aria-pressed="${!!v}"><span class="badge">${ico(i.i)}</span><span class="lb">${esc(i.l)}${i.s?`<small>${esc(i.s)}</small>`:''}${v===2&&i.m?`<small>2-min: ${esc(i.m)}</small>`:''}${i.bonus?`<small style="color:var(--brand);font-weight:700">Bonus this month</small>`:''}</span>${CK}</button>
   ${i.m||i.id==='study'||i.id==='studypm'?`<div class="mins">${i.m?`<button class="mini" data-act="min" data-id="${i.id}" aria-pressed="${v===2}">2-min</button>`:''}${i.id==='study'?`<button class="mini" data-act="move" aria-label="Overslept: move study to after work">Later</button>`:''}${i.id==='studypm'?`<button class="mini" data-act="move" aria-label="Move study back to the morning">AM</button>`:''}</div>`:''}</div>`}).join('')}</div>
  `}
  ${hv?(()=>{const ex=optionals(k).map(i=>i.id),H=D();return ex.length?`<h3 class="s">Optional today <span class="note">doesn't count against you</span></h3><div class="card">${ex.map(id=>{const i=H[id],v=d[id];return `<div class="it ${v?'done':''}" style="--c:var(--${i.a})"><button class="row" data-act="tick" data-id="${id}" aria-pressed="${!!v}"><span class="badge">${ico(i.i)}</span><span class="lb">${esc(i.l)}<small>Bonus · no pressure</small></span>${CK}</button></div>`}).join('')}</div>`:''})():''}
@@ -423,6 +428,7 @@ function rSystems(){
   <form class="f" id="lgf" style="margin-top:12px"><input class="in" id="lgn" placeholder="Something to record, e.g. gave charity"><button class="btn">Add</button></form>`}</div>`;
  $('#systems').innerHTML=`${edit}<div class="card"><h2 style="font-size:24px">Systems, not goals</h2><p class="note" style="margin:6px 0 0">From Atomic Habits: you don't rise to the level of your goals, you fall to the level of your systems. Each system below follows the four laws. Edit any line so it fits your life.</p>
  <div class="law"><div>Make it obvious<small>A cue: after X, I do Y</small></div><div>Make it attractive<small>Pair it with something you like</small></div><div>Make it easy<small>A 2-minute version for bad days</small></div><div>Make it satisfying<small>Tick it, see the ring fill</small></div></div></div>
+ <div class="card"><b>Foundation (first 30 days)</b><p class="note" style="margin:2px 0 10px">${S.found&&!S.found.off?`On since ${label(parse(S.found.start))}. Only study, protein, daughter time and bedtime count. The rest are bonus.`:'Off. Every habit counts toward your day.'}</p><button class="btn ${S.found&&!S.found.off?'l':''}" data-act="found">${S.found&&!S.found.off?'Turn off':'Start 30 days from this day'}</button></div>
  <div class="card"><b>Season</b><p class="note" style="margin:2px 0 10px">Ramadan changes the times and swaps reading for Quran. The systems stay the same.</p>
  <div class="seg" style="background:var(--soft);margin:0">${[['normal','Normal'],['ramadan','Ramadan']].map(([v,l])=>`<button data-act="season" data-v="${v}" aria-pressed="${S.season===v}" style="color:var(--ink)">${l}</button>`).join('')}</div></div>
  ${SYS.concat(S.custom.map(c=>[c.id,c.a,c.name,c.who,{cue:c.cue,rew:c.rew,easy:c.easy,env:c.env},c])).map(([id,a,name,who,f,cu])=>{const v=Object.assign({},f,S.sys[id]||{});return `<article class="card sys" style="--c:var(--${a})"><div class="gt"><span class="logo">${ico(a)}</span><div style="flex:1"><h3>${esc(name)}</h3><q>${esc(v.who||who||'')}</q>${cu?`<span class="note">${cu.freq==='daily'?'Every day'+(cu.skipCall?', not on calls':''):cu.freq==='weekly'?(cu.n||1)+'× a week':'Once a month'} · your system</span>`:''}</div>${cu?`<button class="mini" data-act="delsys" data-id="${id}">${pendDel===id?'Tap again':'Remove'}</button>`:''}</div>
@@ -509,7 +515,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
    if(t.includes('-'))d=parse(t);else if(/[\/.]/.test(t)){const[p,q]=t.split(/[\/.]/).map(Number);d=new Date(y,q-1,p)}else{const p=+t;if(p<1||p>31)return;d=new Date(y,m,p);if(d.getMonth()!==m)return}
    if(isNaN(d))return;const s=day(key(d));who==='me'?s.me='call':s.wife='call';n++});
   save();render();$('#impmsg').textContent=n+' call days added.';return}
- else if(a==='clearsample')S=blank();
+ else if(a==='clearsample'){S=blank();S.found={start:TK}}
+ else if(a==='fdone'){S.found.done=1;S.found.off=1}
+ else if(a==='found'){if(S.found&&!S.found.off)S.found.off=1;else S.found={start:key(sel)}}
  else if(a==='ms')S.ms[id]=!S.ms[id];
  else if(a==='filt')filt=+v;
  else if(a==='st'){const i=S.ideas.find(x=>x.id==id);i.st=(i.st+1)%5;i.pt=i.st===4?Date.now():undefined}
