@@ -77,6 +77,7 @@ details summary{font-weight:700;min-height:28px;cursor:pointer}
 .mini[aria-pressed=true]{background:var(--c);color:#fff}
 .wk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .wb{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:16px;padding:10px;text-align:left;min-height:60px}
+.wb{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .wb .badge{width:36px;height:36px;border-radius:11px}
 .wb b{display:block;font-size:14px;line-height:1.2}.wb small{font-size:13px;color:var(--mut)}
 .wb.on{background:color-mix(in srgb,var(--c) 18%,var(--card));box-shadow:inset 0 0 0 2px var(--c)}
@@ -119,7 +120,7 @@ details summary{font-weight:700;min-height:28px;cursor:pointer}
 .c .n{font-size:16px;line-height:1.1}.c .t{font-size:13px;font-weight:700;line-height:1;opacity:.8}
 .c.call{background:var(--ink);color:var(--card)}.c.post{background:color-mix(in srgb,var(--ink) 22%,var(--card))}.c.off{background:transparent;color:var(--mut)}
 .c.now{box-shadow:inset 0 0 0 3px var(--career)}.c.both{box-shadow:inset 0 0 0 3px var(--family)}
-.c .w{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--family)}.c .w.p{background:transparent;box-shadow:inset 0 0 0 2px var(--family)}
+.c.wc{background:var(--family);color:#fff}.c.wp{background:color-mix(in srgb,var(--family) 16%,var(--card))}.c.call.wc{background:var(--ink);color:var(--card);box-shadow:inset 0 0 0 4px var(--family)}
 .c .p{position:absolute;left:0;bottom:0;height:5px;background:var(--health)}
 .key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mut)}
 .key i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
@@ -349,7 +350,7 @@ function rToday(){
   ${i.m||i.id==='study'||i.id==='studypm'?`<div class="mins">${i.m?`<button class="mini" data-act="min" data-id="${i.id}" aria-pressed="${v===2}">2-min</button>`:''}${i.id==='study'?`<button class="mini" data-act="move" aria-label="Overslept: move study to after work">Later</button>`:''}${i.id==='studypm'?`<button class="mini" data-act="move" aria-label="Move study back to the morning">AM</button>`:''}</div>`:''}</div>`}).join('')}</div>
  `}
  ${hv?(()=>{const ex=optionals(k).map(i=>i.id),H=D();return ex.length?`<h3 class="s">Optional today <span class="note">doesn't count against you</span></h3><div class="card">${ex.map(id=>{const i=H[id],v=d[id];return `<div class="it ${v?'done':''}" style="--c:var(--${i.a})"><button class="row" data-act="tick" data-id="${id}" aria-pressed="${!!v}"><span class="badge">${ico(i.i)}</span><span class="lb">${esc(i.l)}<small>Bonus · no pressure</small></span>${CK}</button></div>`}).join('')}</div>`:''})():''}
- <h3 class="s">This week <span class="note">tap when you do it, any day</span></h3>
+ <h3 class="s">This week <span class="note">tap to tick · hold to add a note</span></h3>
  <div class="card"><div class="wk">${WKA().map(([id,l,a,n,ic,sub])=>{const c=wcount(id,s0);return `<button class="wb ${d[id]?'on':''}" style="--c:var(--${a})" data-act="wtick" data-id="${id}" aria-pressed="${!!d[id]}"><span class="badge">${ico(ic)}</span><span><b>${l}</b><small>${c}/${n} this week</small>${d[id]&&(S.days[k].notes||{})[id]?`<small style="color:var(--ink)">${esc(S.days[k].notes[id])}</small>`:''}</span></button>`}).join('')}</div></div>
  <h3 class="s">Keep a record <span class="note">no targets, just counting</span></h3>
  <div class="card"><div class="wk">${S.logs.map(g=>{const t=(s.log||{})[g.id]||0;return `<div class="wb" style="--c:var(--${g.a})"><button class="lgb" data-act="lg" data-id="${g.id}" aria-label="Add one: ${esc(g.name)}"><span class="badge">${ico(g.i)}</span><span><b>${esc(g.name)}</b><small>${mlog(g.id,sel)} this month${t?` · ${t} today`:''}</small></span></button>${t?`<button class="mini" data-act="lgm" data-id="${g.id}" aria-label="Remove one">−</button>`:''}</div>`}).join('')}</div><p class="note" style="margin:10px 0 0">Tap each time it happens. Add more on the Month tab.</p></div>
@@ -385,7 +386,7 @@ function rMonth(){
   if(s.me==='call')calls++;if(s.wife==='call')wcalls++;if(s.me==='call'&&s.wife==='call')both++;if(dn.gym)gym++;if(isDone(dn,['study','studypm','block','cards']))study++;
   const cl=t==='call'?'call':t==='post'?'post':t==='off'?'off':'';
   const tt=t==='call'?'Call':t==='post'?'Post':t==='off'&&s.me?'Off':'';
-  cells+=`<button class="c ${cl} ${k===TK?'now':''} ${s.me==='call'&&s.wife==='call'?'both':''}" data-act="cell" data-k="${k}" aria-label="${d.getDate()} ${TL[t]}${w?', wife '+w:''}"><span class="n">${d.getDate()}</span>${tt?`<span class="t">${tt}</span>`:''}${w?`<span class="w ${w==='post'?'p':''}"></span>`:''}${k<=TK&&s.done?`<span class="p" style="width:${Math.round(score(k)*100)}%"></span>`:''}</button>`}
+  cells+=`<button class="c ${cl} ${w==='call'?'wc':w==='post'?'wp':''} ${k===TK?'now':''}" data-act="cell" data-k="${k}" aria-label="${d.getDate()} ${TL[t]}${w?', wife '+w:''}"><span class="n">${d.getDate()}</span>${tt?`<span class="t">${tt}</span>`:w==='call'?'<span class="t">Wife</span>':''}${k<=TK&&s.done?`<span class="p" style="width:${Math.round(score(k)*100)}%"></span>`:''}</button>`}
  const savK=Object.keys(S.sav).sort().slice(-6),savV=savK.map(k=>S.sav[k]),mx=Math.max(1,...savV),cur=S.sav[ym],prevK=Object.keys(S.sav).filter(k=>k<ym).sort().pop(),diff=cur!=null&&prevK?cur-S.sav[prevK]:null;
  const cd=S.course?Math.round((parse(S.course)-today)/864e5):null;
  const W=S.w.slice().sort((a,b)=>a.d<b.d?-1:1),kg=W.length?W[W.length-1].kg:95;
@@ -393,7 +394,7 @@ function rMonth(){
  ${paint==='open'?`<div class="steps"><button class="stp" data-act="paint" data-v="mecall"><b>1</b><span>Mark my calls</span></button><button class="stp w" data-act="paint" data-v="wifecall"><b>2</b><span>Mark wife's calls</span></button><button class="stp l" data-act="paint" data-v="leave"><b>+</b><span>Days off</span></button></div><p class="note" style="margin:0 0 12px">Post-call days fill in by themselves. Tap a day to open it. Swipe to change month.</p>`
  :`<div class="mark ${paint}"><span>${{mecall:'Tap your call days',wifecall:'Tap your wife\'s call days',leave:'Tap your days off',clear:'Tap days to clear them'}[paint]}</span><button data-act="paint" data-v="clear" class="ml">Clear</button><button data-act="paint" data-v="open" class="md">Done</button></div>`}
  <div class="cal">${DOW.map(d=>`<div class="dw">${d[0]}</div>`).join('')}${cells}</div>
- <div class="key"><span><i style="background:var(--ink)"></i>My call</span><span><i style="background:color-mix(in srgb,var(--ink) 22%,var(--card))"></i>Post-call</span><span><i style="background:var(--family);border-radius:50%"></i>Wife on call</span><span><i style="box-shadow:inset 0 0 0 2px var(--family);border-radius:50%"></i>Wife post-call</span><span><i style="background:var(--health)"></i>Day done</span></div></div>
+ <div class="key"><span><i style="background:var(--ink)"></i>My call</span><span><i style="background:color-mix(in srgb,var(--ink) 22%,var(--card))"></i>Post-call</span><span><i style="background:var(--family)"></i>Wife on call</span><span><i style="background:color-mix(in srgb,var(--family) 16%,var(--card))"></i>Wife post-call</span><span><i style="background:var(--ink);box-shadow:inset 0 0 0 2px var(--family)"></i>Both on call</span><span><i style="background:var(--health)"></i>Day done</span></div></div>
  <div class="card stats"><div class="st"><b>${calls}</b><span>my calls</span></div><div class="st"><b style="color:var(--family)">${wcalls}</b><span>wife's calls</span></div><div class="st"><b style="color:${both?'var(--family)':'inherit'}">${both}</b><span>both on call</span></div><div class="st"><b style="color:var(--career)">${study}</b><span>study days</span></div><div class="st"><b style="color:var(--health)">${gym}</b><span>gym days</span></div><div class="st"><b style="color:var(--brand)">${S.ideas.filter(i=>i.st===4&&i.pt&&ymOf(new Date(i.pt))===ym).length}</b><span>posts</span></div></div>
  <div class="card"><div style="display:flex;gap:12px;align-items:center;--c:var(--career)"><span class="badge">${ico('cal')}</span><div style="flex:1"><b>Ortho Rota sync</b><div class="note" id="symsg" aria-live="polite">${S.sync?`Synced ${new Date(S.sync.at).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${S.sync.n} calls found`:'Pulls your calls from the Ortho Rota app'}</div></div><button class="btn" data-act="sync">Sync</button></div>
  <label class="note" style="display:grid;gap:4px;margin-top:10px;font-weight:700">Your name on the rota<input class="in" id="rname" value="${esc(S.rotaName)}" autocapitalize="characters"></label></div>
@@ -475,7 +476,11 @@ function day(k){return S.days[k]=S.days[k]||{}}
 function addIdea(t,cat){t=t.trim();if(!t)return;const n=Date.now();S.ideas.push({id:n,t,cat:cat||'Reel',st:0,ts:n})}
 function tog(k,id,val){const s=day(k);s.done=s.done||{};if(s.done[id]===val)delete s.done[id];else s.done[id]=val}
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
+let holdT=null,held=false;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-act=wtick]');if(!b)return;held=false;clearTimeout(holdT);holdT=setTimeout(()=>{held=true;const k=key(sel),id=b.dataset.id;if(!doneOf(k)[id])tog(k,id,1);try{navigator.vibrate&&navigator.vibrate(20)}catch(x){}save();render();openNote(k,id)},500)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(holdT);if(held)setTimeout(()=>held=false,400)}));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-act=wtick]'))e.preventDefault()});
+document.addEventListener('click',e=>{if(held){held=false;e.preventDefault();return}const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
  if(a==='lg'||a==='lgm')try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}
  if(['tick','min','wtick','gtick','mtick','cell','ms','st'].includes(a))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}
  if(a==='tab'){tab=v;scrollTo(0,0)}
@@ -484,7 +489,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='tick')tog(key(sel),id==='studypm'?'study':id,1);
  else if(a==='min')tog(key(sel),id==='studypm'?'study':id,2);
  else if(a==='move'){const s=day(key(sel));s.pmStudy?delete s.pmStudy:s.pmStudy=1}
- else if(a==='wtick'){tog(key(sel),id,1);if(doneOf(key(sel))[id]&&NOTE[id]){save();render();openNote(key(sel),id);return}}
+ else if(a==='wtick')tog(key(sel),id,1);
  else if(a==='lg'){const s=day(key(sel));s.log=s.log||{};s.log[id]=(s.log[id]||0)+1}
  else if(a==='lgm'){const s=day(key(sel));if(s.log&&s.log[id]){s.log[id]--;if(!s.log[id])delete s.log[id]}}
  else if(a==='lgdel'){if(pendDel===id){S.logs=S.logs.filter(g=>g.id!==id);pendDel=null}else pendDel=id}
